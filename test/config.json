@@ -1,6 +1,6 @@
 {
-  "reporterEnabled": "spec,mocha-junit-reporter",
-  "mochaJunitReporterReporterOptions": {
-    "mochaFile": "./test/results/tests.xml"
+  "reporterEnabled": "spec,xunit",
+  "xunitReporterOptions": {
+    "output": "./test/results/tests.xml"
   }
 }
