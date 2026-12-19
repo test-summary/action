@@ -1,6 +1,6 @@
 import { expect } from "chai"
 
-import { TestStatus, parseJunitFile } from "../src/test_parser.js"
+import { TestStatus, parseJunit, parseJunitFile } from "../src/test_parser.js"
 import { resourcePath } from "./common.js"
 
 const junitResourcePath = `${resourcePath}/resources/junit`
@@ -16,6 +16,28 @@ describe("junit", async () => {
         expect(result.suites.length).to.eql(2)
         expect(result.suites[0].cases.length).to.eql(2)
         expect(result.suites[1].cases.length).to.eql(6)
+    })
+
+    it("counts cases in nested PHPUnit suites once, in report order", async () => {
+        const result = await parseJunitFile(`${junitResourcePath}/09-nested.xml`)
+
+        expect(result.counts).to.eql({ passed: 2, failed: 1, skipped: 1 })
+        expect(result.suites.map(suite => suite.name)).to.eql(["FirstTest", "SecondTest", "Integration"])
+        expect(result.suites[0].filename).to.eql("FirstTest.php")
+        expect(result.suites[1].cases[0].details).to.eql("expected 1, got 2")
+    })
+
+    it("keeps direct cases alongside nested suites without attributes", async () => {
+        const result = await parseJunit(`
+            <testsuite name="outer">
+                <testcase name="direct"/>
+                <testsuite><testcase><skipped/></testcase></testsuite>
+            </testsuite>
+        `)
+
+        expect(result.counts).to.eql({ passed: 1, failed: 0, skipped: 1 })
+        expect(result.suites[0].cases[0].name).to.eql("direct")
+        expect(result.suites[1].cases[0].status).to.eql(TestStatus.Skip)
     })
 
     it("parses example", async () => {

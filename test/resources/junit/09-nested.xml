@@ -1,0 +1,16 @@
+<testsuites>
+    <testsuite name="phpunit.xml" tests="4" failures="1" skipped="1">
+        <testsuite name="Unit" tests="3" failures="1" skipped="1">
+            <testsuite name="FirstTest" file="FirstTest.php" tests="2" skipped="1">
+                <testcase name="testPass" classname="FirstTest"/>
+                <testcase name="testSkip" classname="FirstTest"><skipped/></testcase>
+            </testsuite>
+            <testsuite name="SecondTest" tests="1" failures="1">
+                <testcase name="testFailure" classname="SecondTest"><failure>expected 1, got 2</failure></testcase>
+            </testsuite>
+        </testsuite>
+        <testsuite name="Integration" tests="1">
+            <testcase name="testPass" classname="Integration"/>
+        </testsuite>
+    </testsuite>
+</testsuites>

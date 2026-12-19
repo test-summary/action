@@ -240,7 +240,17 @@ async function parseJunitXml(xml: any): Promise<TestResult> {
         skipped: 0
     }
 
-    for (const testsuite of testsuites) {
+    // Visit nested suites in document order, counting only direct test cases.
+    const pending = [...testsuites].reverse()
+    while (pending.length > 0) {
+        const testsuite = pending.pop()
+        const children = testsuite.testsuite
+        if (Array.isArray(children)) {
+            for (let i = children.length - 1; i >= 0; i--) {
+                pending.push(children[i])
+            }
+        }
+
         const cases = [ ]
 
         if (!Array.isArray(testsuite.testcase)) {
@@ -250,10 +260,9 @@ async function parseJunitXml(xml: any): Promise<TestResult> {
         for (const testcase of testsuite.testcase) {
             let status = TestStatus.Pass
 
-            // const id = testcase.$.id
-            const classname = testcase.$.classname
-            const name = testcase.$.name
-            const duration = testcase.$.time
+            const classname = testcase.$?.classname
+            const name = testcase.$?.name
+            const duration = testcase.$?.time
 
             let failure_or_error
             let message: string | undefined = undefined
@@ -291,9 +300,9 @@ async function parseJunitXml(xml: any): Promise<TestResult> {
         }
 
         suites.push({
-            name: testsuite.$.name,
-            timestamp: testsuite.$.timestamp,
-            filename: testsuite.$.file,
+            name: testsuite.$?.name,
+            timestamp: testsuite.$?.timestamp,
+            filename: testsuite.$?.file,
             cases: cases
         })
     }
